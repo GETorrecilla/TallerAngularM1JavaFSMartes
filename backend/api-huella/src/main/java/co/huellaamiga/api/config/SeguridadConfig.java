@@ -5,6 +5,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,13 +18,16 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SeguridadConfig {
 
-    private static final String CLAVE = "cosecha-viva-clave-de-desarrollo-2026-solo-para-clase";
+    private static final String CLAVE = "huella-amiga-clave-de-desarrollo-2026-solo-para-clase";
 
     @Bean
     public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(reglas -> reglas.anyRequest().permitAll());
+            .authorizeHttpRequests(reglas -> reglas
+                .requestMatchers("/api/solicitudes/**").authenticated()
+                .anyRequest().permitAll())
+            .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()));
         return http.build();
     }
 

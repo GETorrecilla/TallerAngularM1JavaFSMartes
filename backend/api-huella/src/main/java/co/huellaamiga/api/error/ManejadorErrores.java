@@ -18,4 +18,9 @@ public class ManejadorErrores {
     public ResponseEntity<Map<String, String>> noAutenticado(NoAutenticadoException error) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("mensaje", error.getMessage()));
     }
+
+    @ExceptionHandler(AccesoDenegadoException.class)
+    public ResponseEntity<Map<String, String>> accesoDenegado(AccesoDenegadoException error) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("mensaje", error.getMessage()));
+    }
 }

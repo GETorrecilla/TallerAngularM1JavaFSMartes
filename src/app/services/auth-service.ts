@@ -3,7 +3,7 @@ import { Service, computed, inject, signal } from '@angular/core';
 import { Observable, switchMap, tap } from 'rxjs';
 import { Usuario } from '../models/usuario';
 
-const LLAVE_TOKEN = 'huella_token';
+export const LLAVE_TOKEN = 'huella_token';
 
 @Service()
 export class AuthService {
@@ -30,7 +30,7 @@ export class AuthService {
     this.usuarioActual.set(null);
   }
 
-  private cargarSesion(): void {
+  cargarSesion(): void {
     if (!localStorage.getItem(LLAVE_TOKEN)) {
       return;
     }

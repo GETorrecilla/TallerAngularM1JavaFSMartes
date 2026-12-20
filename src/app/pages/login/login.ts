@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 
 @Component({
@@ -10,6 +10,7 @@ import { AuthService } from '../../services/auth-service';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
 
   correo = signal('');
   contrasena = signal('');
@@ -18,7 +19,7 @@ export class Login {
   ingresar(): void {
     this.error.set('');
     this.auth.ingresar(this.correo(), this.contrasena()).subscribe({
-      next: () => this.router.navigateByUrl('/mascotas'),
+      next: () => this.router.navigateByUrl(this.ruta.snapshot.queryParamMap.get('returnUrl') ?? '/mascotas'),
       error: (e: HttpErrorResponse) => this.error.set(e.error?.mensaje ?? 'No pudimos conectar con el servidor. Intenta más tarde.'),
     });
   }

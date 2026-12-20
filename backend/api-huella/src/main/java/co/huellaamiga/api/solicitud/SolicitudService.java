@@ -4,6 +4,7 @@ import co.huellaamiga.api.mascota.Mascota;
 import co.huellaamiga.api.mascota.MascotaRepositorio;
 import co.huellaamiga.api.error.RecursoNoEncontradoException;
 import co.huellaamiga.api.error.DatoInvalidoException;
+import co.huellaamiga.api.error.AccesoDenegadoException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
@@ -19,11 +20,11 @@ public class SolicitudService {
         this.mascotas = mascotas;
     }
 
-    public List<SolicitudRegistrada> listar() {
-        return solicitudes;
+    public List<SolicitudRegistrada> listar(String cliente) {
+        return solicitudes.stream().filter(solicitud -> solicitud.cliente().equals(cliente)).toList();
     }
 
-    public SolicitudRegistrada crear(SolicitudAdopcion nuevo) {
+    public SolicitudRegistrada crear(SolicitudAdopcion nuevo, String cliente) {
 
         if (nuevo.nombreCompleto() == null || nuevo.nombreCompleto().isBlank()
             || nuevo.correo() == null || nuevo.correo().isBlank()
@@ -40,16 +41,17 @@ public class SolicitudService {
 
         String codigo = "HUE-" + consecutivo.getAndIncrement();
 
-        SolicitudRegistrada solicitud = new SolicitudRegistrada(codigo, mascota.id(), mascota.nombre(), nuevo.nombreCompleto(), nuevo.correo(), nuevo.motivo());
+        SolicitudRegistrada solicitud = new SolicitudRegistrada(codigo, cliente, mascota.id(), mascota.nombre(), nuevo.nombreCompleto(), nuevo.correo(), nuevo.motivo());
         solicitudes.add(solicitud);
         return solicitud;
     }
 
-    public void retirar(String id) {
-        boolean quitado = solicitudes.removeIf(solicitud -> solicitud.codigo().equals(id));
-
-        if (!quitado) {
-            throw new RecursoNoEncontradoException("Esa solicitud no existe.");
+     public void retirar(String id, String cliente) {
+        SolicitudRegistrada solicitud = solicitudes.stream().filter(s -> s.codigo() == id).findFirst()
+            .orElseThrow(() -> new RecursoNoEncontradoException("Esa solicitud no existe."));
+        if (!solicitud.cliente().equals(cliente)) {
+            throw new AccesoDenegadoException("Esa solicitud es de otra persona.");
         }
+        solicitudes.remove(solicitud);
     }
 }

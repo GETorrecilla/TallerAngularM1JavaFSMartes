@@ -16,4 +16,8 @@ export class Encabezado {
     protected readonly favorito = inject(FavoritosStore);
     protected readonly auth = inject(AuthService);
     protected readonly primerNombre = computed(() => this.auth.usuario()?.nombre.split(' ')[0] ?? '');
+
+    constructor() {
+        this.auth.cargarSesion();
+    }
 }

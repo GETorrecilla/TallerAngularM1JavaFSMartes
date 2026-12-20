@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { autenticadoGuard } from './guards/autenticado-guard';
 import { Inicio } from './pages/inicio/inicio';
 import { Login } from './pages/login/login'
 import { NoEncontrada } from './pages/no-encontrada/no-encontrada';
@@ -23,7 +24,7 @@ export const routes: Routes = [
       import('./pages/mi-lista/mi-lista').then((m) => m.MiLista),
     title: 'Huellas · Mis favoritas',
   },
-  { path: 'mis-solicitudes', component: MisSolicitudes },
+  { path: 'mis-solicitudes', component: MisSolicitudes, canActivate: [autenticadoGuard] },
   { path: 'login', component: Login },
   { path: '', redirectTo: 'mis-solicitudes', pathMatch: 'full' },
   { path: '**', component: NoEncontrada, title: 'Huellas · Página no encontrada' },
